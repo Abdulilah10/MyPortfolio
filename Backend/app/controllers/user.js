@@ -1,5 +1,6 @@
 const User = require('../models/user');
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
 
 // Remove password and convert _id to id
 function formatUser(user) {
@@ -183,6 +184,50 @@ module.exports.deleteUser = async function(req, res) {
         res.status(500).json({
             success: false,
             message: err.message
+        });
+    }
+};
+
+// SIGN IN USER
+module.exports.signIn = async function(req, res) {
+    try {
+        const { email, password } = req.body;
+
+        if (!email || !password) {
+            return res.status(400).json({
+                success: false,
+                message: "Email and password are required."
+            });
+        }
+
+        const user = await User.findOne({
+            email: email.trim().toLowerCase()
+        }).select('+password');
+
+        if (!user || !(await bcrypt.compare(password, user.password))) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid email or password."
+            });
+        }
+
+        const token = jwt.sign(
+            { id: user._id.toString() },
+            process.env.JWT_SECRET,
+            { expiresIn: '24h' }
+        );
+
+        res.status(200).json({
+            success: true,
+            message: "Sign in successful.",
+            token: token,
+            data: formatUser(user)
+        });
+
+    } catch (err) {
+        res.status(500).json({
+            success: false,
+            message: "Sign in failed."
         });
     }
 };
