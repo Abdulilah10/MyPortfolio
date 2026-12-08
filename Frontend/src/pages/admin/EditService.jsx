@@ -54,7 +54,8 @@ export default function EditService() {
             const response = await fetch(`${API_URL}/${id}`, {
                 method: "PUT",
                 headers: {
-                    "Content-Type": "application/json"
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${localStorage.getItem("token")}`
                 },
                 body: JSON.stringify(service)
             });

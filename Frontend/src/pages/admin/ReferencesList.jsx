@@ -35,7 +35,10 @@ export default function ReferencesList() {
 
         try {
             const response = await fetch(`${API_URL}/${id}`, {
-                method: "DELETE"
+                method: "DELETE",
+                headers: {
+                    "Authorization": `Bearer ${localStorage.getItem("token")}`
+                }
             });
 
             const result = await response.json();
